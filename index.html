@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dossier Beveiliging: Signaalwoorden</title>
+    <!-- Tailwind CSS voor styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons voor de pictogrammen -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Extra custom styling voor naadloze transities (optioneel) */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-50 font-sans p-4 md:p-8 flex flex-col">
+
+    <!-- Top Bar -->
+    <header class="w-full max-w-5xl mx-auto flex items-center justify-between mb-8 pb-4 border-b border-slate-800">
+        <div class="flex items-center space-x-3 text-slate-400">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+            <span class="font-semibold tracking-wider text-sm">SECURITY TRAINING ACADEMY</span>
+        </div>
+        <div class="text-slate-500 text-sm">
+            Vak: Nederlands - MBO 2
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center w-full">
+        
+        <!-- START SCHERM -->
+        <div id="start-screen" class="flex flex-col items-center justify-center text-center p-8 space-y-6 max-w-2xl mx-auto bg-slate-800 rounded-xl shadow-2xl border border-slate-700 fade-in w-full">
+            <div class="bg-blue-600 p-4 rounded-full mb-4">
+                <i data-lucide="shield-check" class="text-white w-16 h-16"></i>
+            </div>
+            <h1 class="text-4xl font-bold text-white tracking-tight">Dossier Beveiliging</h1>
+            <h2 class="text-2xl text-blue-400 font-semibold">Training: Signaalwoorden</h2>
+            
+            <div class="bg-slate-700 p-6 rounded-lg text-left space-y-4 my-6 border-l-4 border-blue-500">
+                <p class="text-slate-200">
+                    Als beveiliger is het schrijven van een goede, duidelijke rapportage erg belangrijk. Je collega's en de politie moeten precies snappen wat er is gebeurd.
+                </p>
+                <p class="text-slate-200">
+                    <strong>Signaalwoorden</strong> (zoals <em>daarom, echter, daarnaast</em>) zijn het cement tussen je zinnen. Ze geven aan of iets een gevolg, een tegenstelling of een opsomming is.
+                </p>
+                <p class="text-slate-300 italic text-sm">
+                    Opdracht: Lees de incidentenrapportages en kies het juiste signaalwoord om de zin kloppend te maken.
+                </p>
+            </div>
+
+            <button onclick="startGame()" class="flex items-center space-x-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg">
+                <span>Start Dienst (Spelen)</span>
+                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- GAME SCHERM -->
+        <div id="game-screen" class="hidden max-w-3xl mx-auto w-full fade-in">
+            <!-- Header / Dashboard -->
+            <div class="flex justify-between items-center mb-8 bg-slate-800 p-4 rounded-lg border border-slate-700 shadow-md">
+                <div class="flex items-center space-x-3">
+                    <i data-lucide="shield-check" class="text-blue-500 w-8 h-8"></i>
+                    <div>
+                        <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Dossier</p>
+                        <p class="text-white font-bold" id="question-counter">1 / 10</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Score</p>
+                    <p class="text-2xl text-yellow-500 font-bold" id="score-display">0 pt</p>
+                </div>
+            </div>
+
+            <!-- Rapportage Card -->
+            <div class="bg-slate-800 rounded-xl shadow-xl border border-slate-700 overflow-hidden mb-6">
+                <div class="bg-slate-900 px-6 py-3 border-b border-slate-700 flex items-center space-x-2">
+                    <i data-lucide="file-text" class="text-blue-400 w-4 h-4"></i>
+                    <span class="text-blue-400 font-semibold uppercase tracking-wider text-sm" id="scenario-title">
+                        Incident: ...
+                    </span>
+                </div>
+                
+                <div class="p-8">
+                    <p class="text-xl md:text-2xl text-slate-200 leading-relaxed font-medium">
+                        <span id="question-part1"></span>
+                        <span id="answer-gap" class="inline-block min-w-[120px] text-center px-4 py-1 mx-2 rounded border-b-4 font-bold transition-colors bg-slate-700 border-slate-500 text-slate-400">
+                            ...
+                        </span>
+                        <span id="question-part2"></span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Opties -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <!-- Opties worden hier via JS gegenereerd -->
+            </div>
+
+            <!-- Actie Knoppen & Feedback -->
+            <div class="min-h-[120px]" id="action-container">
+                <!-- Wordt dynamisch gevuld (Bevestig knop of Feedback paneel) -->
+            </div>
+        </div>
+
+        <!-- EIND SCHERM -->
+        <div id="end-screen" class="hidden flex flex-col items-center justify-center text-center p-8 space-y-6 max-w-2xl mx-auto bg-slate-800 rounded-xl shadow-2xl border border-slate-700 fade-in w-full">
+            <div id="end-icon-container" class="mb-4">
+                <!-- Icoon wordt via JS gezet -->
+            </div>
+            <h1 class="text-4xl font-bold text-white tracking-tight">Einde Dienst</h1>
+            
+            <div class="bg-slate-900 p-8 rounded-full border-4 border-slate-700 my-4">
+                <p class="text-sm text-slate-400 uppercase tracking-widest font-bold mb-1">Eindscore</p>
+                <p class="text-6xl font-black" id="final-score">0</p>
+            </div>
+
+            <p class="text-xl text-slate-300 max-w-md" id="end-message">
+                ...
+            </p>
+
+            <div class="w-full bg-slate-700 h-4 rounded-full mt-4 overflow-hidden">
+                <div id="progress-bar" class="h-full bg-green-500" style="width: 0%"></div>
+            </div>
+            <p class="text-slate-400 text-sm mb-8" id="percentage-text">0% correct ingevuld</p>
+
+            <button onclick="startGame()" class="flex items-center space-x-2 bg-slate-600 hover:bg-slate-500 text-white font-bold py-4 px-8 rounded-full transition-all">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                <span>Opnieuw Oefenen</span>
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA ---
+        const questions = [
+            {
+                id: 1,
+                scenario: "Toegangscontrole",
+                part1: "De bezoeker had geen geldig legitimatiebewijs. ",
+                part2: " mocht ik hem niet binnenlaten van de opdrachtgever.",
+                options: ["Daarom", "Hoewel", "Bovendien"],
+                correct: "Daarom",
+                explanation: "'Daarom' geeft een gevolg of conclusie aan. Omdat hij geen ID had, was het gevolg dat hij niet naar binnen mocht."
+            },
+            {
+                id: 2,
+                scenario: "Surveillanceronde",
+                part1: "Tijdens mijn ronde controleerde ik of alle nooduitgangen vrij waren. ",
+                part2: " heb ik de houdbaarheidsdatum van de brandblussers gecheckt.",
+                options: ["Daarnaast", "Omdat", "Maar"],
+                correct: "Daarnaast",
+                explanation: "'Daarnaast' gebruik je voor een opsomming. Je deed het één, en je deed er nog iets extra's bij."
+            },
+            {
+                id: 3,
+                scenario: "Inbraakmelding",
+                part1: "We waren na de alarmmelding binnen drie minuten ter plaatse. ",
+                part2: " waren de daders helaas al via de achterdeur gevlucht.",
+                options: ["Toch", "Zodat", "Want"],
+                correct: "Toch",
+                explanation: "'Toch' geeft een tegenstelling aan. Je verwacht dat je ze pakt als je snel bent, maar de realiteit was anders."
+            },
+            {
+                id: 4,
+                scenario: "Ontruiming",
+                part1: "Het brandalarm ging af in vleugel B. ",
+                part2: " zijn we volgens protocol direct gestart met de ontruiming van het pand.",
+                options: ["Vervolgens", "Doordat", "Hoewel"],
+                correct: "Vervolgens",
+                explanation: "'Vervolgens' geeft tijd of een volgorde aan. Eerst ging het alarm af, daarna (vervolgens) startte de ontruiming."
+            },
+            {
+                id: 5,
+                scenario: "Agressie aan de deur",
+                part1: "De man mocht het evenemententerrein absoluut niet betreden ",
+                part2: " hij zichtbaar onder invloed van alcohol en harddrugs was.",
+                options: ["omdat", "zodat", "dus"],
+                correct: "omdat",
+                explanation: "'Omdat' geeft een reden aan. Waarom mocht hij niet naar binnen? Om de reden dat hij onder invloed was."
+            },
+            {
+                id: 6,
+                scenario: "Dagrapportage",
+                part1: "De camera in de gang is defect, de buitenverlichting is kapot en de achterdeur klemt. ",
+                part2: ", de beveiliging in die specifieke zone is momenteel ruim onvoldoende.",
+                options: ["Kortom", "Ten eerste", "Omdat"],
+                correct: "Kortom",
+                explanation: "'Kortom' gebruik je om een samenvatting of conclusie te geven na een reeks voorbeelden."
+            },
+            {
+                id: 7,
+                scenario: "Parkeerbeheer",
+                part1: "Medewerkers mogen hun auto uitsluitend op dit terrein parkeren, ",
+                part2: " ze een geldige en zichtbare parkeerkaart achter de voorruit hebben liggen.",
+                options: ["mits", "tenzij", "daardoor"],
+                correct: "mits",
+                explanation: "'Mits' betekent 'op voorwaarde dat'. Je mag er alleen parkeren als je aan die voorwaarde voldoet."
+            },
+            {
+                id: 8,
+                scenario: "EHBO Inzet",
+                part1: "Het slachtoffer was na de val niet meer aanspreekbaar. ",
+                part2: " heb ik via de portofoon direct de meldkamer gevraagd om 112 te bellen.",
+                options: ["Daardoor", "Hoewel", "Want"],
+                correct: "Daardoor",
+                explanation: "'Daardoor' geeft een oorzaak-gevolg aan. Oorzaak: niet aanspreekbaar. Gevolg: 112 bellen."
+            },
+            {
+                id: 9,
+                scenario: "Visitatie (Tassencontrole)",
+                part1: "We controleren steekproefsgewijs tassen bij de hoofdingang ",
+                part2: " we zeker weten dat er geen verboden middelen het festivalterrein op komen.",
+                options: ["zodat", "omdat", "tenzij"],
+                correct: "zodat",
+                explanation: "'Zodat' geeft een doel aan. Met welk doel controleer je de tassen? Om het terrein veilig te houden."
+            },
+            {
+                id: 10,
+                scenario: "Sleuteloverdracht",
+                part1: "",
+                part2: " heb ik alle bijzonderheden van mijn dienst in het digitale logboek geschreven, daarna heb ik de sleutelbos overgedragen aan de nachtploeg.",
+                options: ["Eerst", "Maar", "Dus"],
+                correct: "Eerst",
+                explanation: "'Eerst' geeft een chronologische volgorde aan. Het gebeurde voor de overdracht."
+            }
+        ];
+
+        // --- STATE ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let isAnswerChecked = false;
+
+        // --- DOM ELEMENTEN ---
+        const startScreenEl = document.getElementById('start-screen');
+        const gameScreenEl = document.getElementById('game-screen');
+        const endScreenEl = document.getElementById('end-screen');
+        
+        const questionCounterEl = document.getElementById('question-counter');
+        const scoreDisplayEl = document.getElementById('score-display');
+        const scenarioTitleEl = document.getElementById('scenario-title');
+        const questionPart1El = document.getElementById('question-part1');
+        const questionPart2El = document.getElementById('question-part2');
+        const answerGapEl = document.getElementById('answer-gap');
+        const optionsContainerEl = document.getElementById('options-container');
+        const actionContainerEl = document.getElementById('action-container');
+
+        // --- LOGICA ---
+
+        // Initialiseer iconen op pagina load
+        lucide.createIcons();
+
+        function showScreen(screenId) {
+            startScreenEl.classList.add('hidden');
+            gameScreenEl.classList.add('hidden');
+            endScreenEl.classList.add('hidden');
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            isAnswerChecked = false;
+            showScreen('game-screen');
+            updateGameUI();
+        }
+
+        function handleAnswerClick(option) {
+            if (isAnswerChecked) return;
+            selectedAnswer = option;
+            updateGameUI();
+        }
+
+        function checkAnswer() {
+            if (!selectedAnswer) return;
+            isAnswerChecked = true;
+            
+            const currentQ = questions[currentQuestionIndex];
+            if (selectedAnswer === currentQ.correct) {
+                score += 10;
+            }
+            updateGameUI();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                selectedAnswer = null;
+                isAnswerChecked = false;
+                updateGameUI();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        function updateGameUI() {
+            const currentQ = questions[currentQuestionIndex];
+            const isCorrect = selectedAnswer === currentQ.correct;
+
+            // Update Header
+            questionCounterEl.innerText = `${currentQuestionIndex + 1} / ${questions.length}`;
+            scoreDisplayEl.innerText = `${score} pt`;
+            scenarioTitleEl.innerText = `Incident: ${currentQ.scenario}`;
+
+            // Update Question Text
+            questionPart1El.innerText = currentQ.part1;
+            questionPart2El.innerText = currentQ.part2;
+            answerGapEl.innerText = selectedAnswer ? selectedAnswer : '...';
+
+            // Styling van de invulruimte (Gap)
+            answerGapEl.className = 'inline-block min-w-[120px] text-center px-4 py-1 mx-2 rounded border-b-4 font-bold transition-colors ';
+            if (!selectedAnswer) {
+                answerGapEl.className += 'bg-slate-700 border-slate-500 text-slate-400';
+            } else if (isAnswerChecked) {
+                if (isCorrect) {
+                    answerGapEl.className += 'bg-green-900/50 border-green-500 text-green-400';
+                } else {
+                    answerGapEl.className += 'bg-red-900/50 border-red-500 text-red-400';
+                }
+            } else {
+                answerGapEl.className += 'bg-blue-900/50 border-blue-500 text-blue-400';
+            }
+
+            // Genereer Opties
+            optionsContainerEl.innerHTML = '';
+            currentQ.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.innerText = option;
+                btn.disabled = isAnswerChecked;
+                btn.onclick = () => handleAnswerClick(option);
+                
+                let btnClasses = 'p-4 rounded-lg font-bold text-lg transition-all border-2 ';
+                
+                if (isAnswerChecked && option === currentQ.correct) {
+                    btnClasses += 'bg-green-600/20 border-green-500 text-green-400';
+                } else if (isAnswerChecked && option === selectedAnswer && !isCorrect) {
+                    btnClasses += 'bg-red-600/20 border-red-500 text-red-400 opacity-50';
+                } else if (isAnswerChecked) {
+                    btnClasses += 'bg-slate-800 border-slate-700 text-slate-500 opacity-50';
+                } else if (selectedAnswer === option) {
+                    btnClasses += 'bg-blue-600 border-blue-400 text-white shadow-[0_0_15px_rgba(59,130,246,0.5)]';
+                } else {
+                    btnClasses += 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700 hover:border-blue-400';
+                }
+                
+                btn.className = btnClasses;
+                optionsContainerEl.appendChild(btn);
+            });
+
+            // Update Actie Knoppen / Feedback
+            actionContainerEl.innerHTML = '';
+            if (!isAnswerChecked) {
+                const confirmBtn = document.createElement('button');
+                confirmBtn.innerText = 'Bevestig Keuze';
+                confirmBtn.onclick = checkAnswer;
+                confirmBtn.disabled = !selectedAnswer;
+                
+                let confirmBtnClasses = 'w-full py-4 rounded-lg font-bold text-xl transition-all ';
+                if (selectedAnswer) {
+                    confirmBtnClasses += 'bg-yellow-500 hover:bg-yellow-400 text-slate-900 shadow-lg';
+                } else {
+                    confirmBtnClasses += 'bg-slate-800 text-slate-500 cursor-not-allowed';
+                }
+                confirmBtn.className = confirmBtnClasses;
+                actionContainerEl.appendChild(confirmBtn);
+            } else {
+                // Feedback blok
+                const feedbackDiv = document.createElement('div');
+                let feedbackClasses = 'p-6 rounded-lg border-2 flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 ';
+                feedbackClasses += isCorrect ? 'bg-green-900/30 border-green-500/50' : 'bg-red-900/30 border-red-500/50';
+                feedbackDiv.className = feedbackClasses;
+
+                const feedbackContent = `
+                    <div class="flex items-start space-x-4">
+                        ${isCorrect 
+                            ? '<i data-lucide="check-circle-2" class="text-green-500 shrink-0 mt-1 w-8 h-8"></i>' 
+                            : '<i data-lucide="x-circle" class="text-red-500 shrink-0 mt-1 w-8 h-8"></i>'}
+                        <div>
+                            <h3 class="font-bold text-xl mb-1 ${isCorrect ? 'text-green-400' : 'text-red-400'}">
+                                ${isCorrect ? 'Correct ingevuld!' : `Onjuist. Het moest zijn: ${currentQ.correct}`}
+                            </h3>
+                            <p class="text-slate-300 text-sm md:text-base">${currentQ.explanation}</p>
+                        </div>
+                    </div>
+                    <button onclick="nextQuestion()" class="shrink-0 bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-lg font-bold flex items-center space-x-2">
+                        <span>${currentQuestionIndex === questions.length - 1 ? 'Bekijk Resultaat' : 'Volgende'}</span>
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                `;
+                feedbackDiv.innerHTML = feedbackContent;
+                actionContainerEl.appendChild(feedbackDiv);
+                
+                // Vernieuw iconen binnen dit nieuwe element
+                lucide.createIcons();
+            }
+        }
+
+        function showEndScreen() {
+            showScreen('end-screen');
+            const percentage = (score / (questions.length * 10)) * 100;
+            
+            const endIconContainer = document.getElementById('end-icon-container');
+            const endMessageEl = document.getElementById('end-message');
+            const finalScoreEl = document.getElementById('final-score');
+            const progressBarEl = document.getElementById('progress-bar');
+            const percentageTextEl = document.getElementById('percentage-text');
+
+            finalScoreEl.innerText = score;
+            percentageTextEl.innerText = `${percentage}% correct ingevuld`;
+            progressBarEl.style.width = `${percentage}%`;
+
+            let textColorClass = "";
+
+            if (percentage >= 80) {
+                endMessageEl.innerText = "Uitstekend werk! Jouw rapportages zijn foutloos en zeer professioneel.";
+                endIconContainer.innerHTML = '<i data-lucide="award" class="text-yellow-500 w-20 h-20"></i>';
+                textColorClass = "text-yellow-500";
+                progressBarEl.className = 'h-full bg-green-500';
+            } else if (percentage >= 55) {
+                endMessageEl.innerText = "Voldoende. Je hebt een goede basis, maar let nog goed op de details in je rapportages.";
+                endIconContainer.innerHTML = '<i data-lucide="shield-check" class="text-blue-500 w-20 h-20"></i>';
+                textColorClass = "text-blue-400";
+                progressBarEl.className = 'h-full bg-green-500';
+            } else {
+                endMessageEl.innerText = "Onvoldoende. Oefen deze signaalwoorden nog een keer. Heldere rapportages zijn cruciaal in de beveiliging!";
+                endIconContainer.innerHTML = '<i data-lucide="alert-circle" class="text-red-500 w-20 h-20"></i>';
+                textColorClass = "text-red-400";
+                progressBarEl.className = 'h-full bg-red-500';
+            }
+
+            // Pas de kleur van de eindscore aan
+            finalScoreEl.className = `text-6xl font-black ${textColorClass}`;
+            
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
